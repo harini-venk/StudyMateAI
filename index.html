@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyMate AI — Understand. Revise. Score.</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+</head>
+<body class="theme-dark">
+  <div class="app">
+    <header class="header">
+      <h1 class="title">StudyMate AI</h1>
+      <p class="subtitle">Understand. Revise. Score.</p>
+      <p class="disclaimer" role="note">
+        This tool is for learning and revision purposes only. Do not rely on it for exam malpractice.
+      </p>
+    </header>
+
+    <main class="card card--main" id="main-panel">
+      <div
+        class="content-field"
+        id="content-field"
+        aria-label="Your notes and file drop area"
+      >
+        <label class="label" for="user-input">Your content</label>
+        <p class="hint">
+          Paste notes or attach files. We extract <strong>text</strong> and <strong>images</strong> from PDF (pages + figures where possible),
+          Word (.docx), PowerPoint (.pptx), and photos. Diagrams in answers render as interactive Mermaid charts when the model includes them.
+        </p>
+
+        <div class="attach-toolbar">
+          <input
+            type="file"
+            id="file-input"
+            class="visually-hidden"
+            multiple
+            accept=".pdf,.docx,.pptx,.txt,.md,.csv,.json,.html,.png,.jpg,.jpeg,.gif,.webp,.bmp,.tif,.tiff"
+            aria-label="Attach files"
+          />
+          <label for="file-input" class="btn-attach">Add files</label>
+          <span class="attach-toolbar-note">or drag files onto the box below</span>
+        </div>
+
+        <div id="attachment-list" class="attachment-list" aria-live="polite"></div>
+        <div id="extracted-images-preview" class="extracted-preview hidden" aria-label="Images extracted from attachments"></div>
+        <p id="attach-feedback" class="attach-feedback" role="status" aria-live="polite"></p>
+
+        <textarea
+          id="user-input"
+          class="textarea textarea--drop-target"
+          rows="8"
+          placeholder="Paste your notes, question, or concept here..."
+          spellcheck="true"
+        ></textarea>
+        <p id="mode-tip" class="mode-tip hidden" role="status" aria-live="polite"></p>
+      </div>
+
+      <fieldset class="modes">
+        <legend class="legend">Mode</legend>
+        <div class="radio-row">
+          <label class="radio-label">
+            <input type="radio" name="mode" value="explain" checked />
+            <span>Explain</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="exam" />
+            <span>Exam Answer</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="revision" />
+            <span>Revision</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="mode" value="doubt" />
+            <span>Doubt Clarifier</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="marks-wrap" class="marks-wrap hidden" aria-live="polite">
+        <label class="label" for="marks">Marks</label>
+        <select id="marks" class="select">
+          <option value="2">2 marks</option>
+          <option value="5" selected>5 marks</option>
+          <option value="10">10 marks</option>
+          <option value="15">15 marks</option>
+        </select>
+      </div>
+
+      <button type="button" id="generate-btn" class="btn">Generate</button>
+    </main>
+
+    <section class="card card--output" id="output-section" data-output-mode="">
+      <div class="output-top">
+        <h2 class="output-heading">Output</h2>
+        <div id="output-meta" class="output-meta hidden">
+          <span class="mode-badge" id="mode-badge" aria-live="polite"></span>
+          <div class="output-tools">
+            <button type="button" class="tool-btn" id="btn-copy-output" title="Copy all text">Copy</button>
+            <button type="button" class="tool-btn" id="btn-expand-all">Expand all</button>
+            <button type="button" class="tool-btn" id="btn-collapse-all">Collapse all</button>
+          </div>
+        </div>
+      </div>
+      <div id="output-status" class="output-status hidden" role="status"></div>
+      <div id="output" class="output"></div>
+      <p id="learning-nudge" class="learning-nudge hidden" role="note">
+        Tip: Try rewriting this in your own words to improve retention.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <p>Structured for study — not a casual chat.</p>
+    </footer>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
